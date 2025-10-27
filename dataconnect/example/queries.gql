@@ -1,0 +1,33 @@
+mutation CreateUser @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users.") {
+  user_insert(data: {
+    displayName: "New User",
+    email: "newuser@example.com",
+    createdAt_expr: "request.time"
+  })
+}
+
+query ListProducts @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  products {
+    id
+    name
+    price
+    description
+  }
+}
+
+mutation UpdateSubscriptionAutoRenew($id: UUID!, $autoRenew: Boolean!) @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users.") {
+  userSubscription_update(
+    key: { id: $id }
+    data: { autoRenew: $autoRenew }
+  )
+}
+
+query GetServiceByType($serviceType: String!) @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  services(where: { serviceType: { eq: $serviceType } }) {
+    id
+    name
+    description
+    price
+    duration
+  }
+}
